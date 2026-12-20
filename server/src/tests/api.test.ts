@@ -12,7 +12,7 @@ process.env.SQLITE_PATH = testDbFile;
 
 import { createApp } from '../app.js';
 import { config } from '../config.js';
-import { closeDb, initDb } from '../db/index.js';
+import { closeDb, getDb, initDb } from '../db/index.js';
 import { runMigrations } from '../db/migrate.js';
 import { seedDemoData } from '../db/seed.js';
 import { computeJobMatch } from '../services/matching.js';
@@ -465,5 +465,20 @@ describe('WorkConnect End-to-End API & Security Suite', () => {
     assert.equal(missingDataMatch.breakdown.wageScore, 0);
     assert.equal(missingDataMatch.breakdown.skillsScore, 0);
     assert.equal(missingDataMatch.breakdown.availabilityScore, 20);
+  });
+
+  it('11. seedDemoData automatically refreshes stale past demo job dates', async () => {
+    const db = getDb();
+    await db.execute(`UPDATE jobs SET job_date = '2020-01-01' WHERE is_demo = $1`, [true]);
+    await seedDemoData();
+
+    const today = new Date().toISOString().slice(0, 10);
+    const jobsRes = await api('/jobs');
+    assert.equal(jobsRes.status, 200);
+    const demoJobs = jobsRes.data.jobs.filter((j: { isDemo: boolean }) => j.isDemo);
+    assert.ok(demoJobs.length >= 9);
+    for (const j of demoJobs) {
+      assert.ok(j.jobDate >= today, `Expected demo job ${j.title} date (${j.jobDate}) >= ${today}`);
+    }
   });
 });
