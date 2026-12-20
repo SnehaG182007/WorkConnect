@@ -18,6 +18,7 @@ export function WorkerDashboard() {
   const [loading, setLoading] = useState(true);
   const [applyingJobId, setApplyingJobId] = useState<number | null>(null);
   const [quickFilter, setQuickFilter] = useState('');
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -54,6 +55,7 @@ export function WorkerDashboard() {
   };
 
   const handleApply = async (jobId: number) => {
+    setActionError(null);
     setApplyingJobId(jobId);
     try {
       await apiRequest('/applications', {
@@ -63,7 +65,9 @@ export function WorkerDashboard() {
       showToast('Application submitted!');
       await loadDashboard();
     } catch (err) {
-      showToast((err as ApiError).message || 'Failed to apply.', 'error');
+      const msg = (err as ApiError).message || 'Failed to apply.';
+      setActionError(msg);
+      showToast(msg, 'error');
     } finally {
       setApplyingJobId(null);
     }
@@ -197,6 +201,11 @@ export function WorkerDashboard() {
 
       {/* Recommended Jobs */}
       <section>
+        {actionError && (
+          <div role="alert" className="mb-4 rounded-xl border border-red-300 bg-red-50 p-3.5 text-sm font-medium text-red-800">
+            {actionError}
+          </div>
+        )}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-xl font-extrabold text-[#17324D]">
             <Sparkles className="h-5 w-5 text-[#16804A]" />

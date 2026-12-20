@@ -238,6 +238,13 @@ export async function seedDemoData(): Promise<void> {
   );
 
   if (Number(existingDemoJobs?.cnt ?? 0) > 0) {
+    const today = new Date().toISOString().slice(0, 10);
+    for (const job of DEMO_JOBS) {
+      await db.execute(
+        `UPDATE jobs SET job_date = $1 WHERE is_demo = $2 AND title = $3 AND job_date < $4`,
+        [futureDate(job.daysAhead), true, job.title, today]
+      );
+    }
     return;
   }
 
