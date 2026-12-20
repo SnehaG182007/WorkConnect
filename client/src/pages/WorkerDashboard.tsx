@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Flame, MapPin, Search, Sparkles } from 'lucide-react';
 import { JobCard } from '../components/JobCard';
+import { SpeakButton } from '../components/SpeakButton';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
@@ -92,6 +93,12 @@ export function WorkerDashboard() {
   const acceptedCount = applications.filter((a) => a.applicationStatus === 'accepted').length;
   const rejectedCount = applications.filter((a) => a.applicationStatus === 'rejected').length;
   const completion = workerProfile?.profileCompletion ?? 0;
+  const topJob = recommendedJobs[0];
+  const englishSummary = `Welcome back ${user?.fullName || 'Worker'}. Your profile is ${completion} percent complete. You have ${pendingCount} pending, ${acceptedCount} accepted, and ${rejectedCount} rejected applications.${topJob ? ` Top recommended job: ${topJob.title} in ${topJob.jobLocation} paying ${topJob.dailyWageMin} to ${topJob.dailyWageMax} rupees per day.` : ''}`;
+  const dashboardSpeech =
+    language === 'kn'
+      ? `ಮತ್ತೆ ಸ್ವಾಗತ ${user?.fullName || ''}. ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಶೇಕಡಾ ${completion} ಪೂರ್ಣಗೊಂಡಿದೆ. ${pendingCount} ಬಾಕಿ, ${acceptedCount} ಸ್ವೀಕೃತ, ಮತ್ತು ${rejectedCount} ತಿರಸ್ಕೃತ ಅರ್ಜಿಗಳಿವೆ.`
+      : englishSummary;
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
@@ -127,7 +134,12 @@ export function WorkerDashboard() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <SpeakButton
+              text={dashboardSpeech}
+              fallbackEnglishText={englishSummary}
+              label={t.speakSummary}
+            />
             <div>
               <label htmlFor="dash-avail" className="block text-xs font-bold uppercase text-slate-500">
                 {t.availabilityLabel}

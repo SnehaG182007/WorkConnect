@@ -323,6 +323,10 @@ router.post(
   validateBody(verifyDecisionSchema),
   async (req, res, next) => {
     try {
+      if (!config.verifierSecret) {
+        res.status(503).json({ error: 'Employer verification endpoint is not configured on this server.' });
+        return;
+      }
       const verifierKey = req.headers['x-verifier-key'];
       if (typeof verifierKey !== 'string' || verifierKey !== config.verifierSecret) {
         res.status(403).json({ error: 'Unauthorized: valid verifier credentials required.' });

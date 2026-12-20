@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, MicOff, Search, Volume2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { stopSpeaking } from '../lib/speech';
 
 interface SpeechRecognitionInstance {
   lang: string;
@@ -48,12 +49,15 @@ export function VoiceSearchBar({
 
   const startListening = () => {
     setVoiceNotice(null);
+    stopSpeaking();
+
     if (!SpeechRecognitionCtor) {
       setVoiceNotice(t.voiceUnsupported);
       return;
     }
 
     try {
+      recognitionRef.current?.stop();
       const recognition = new SpeechRecognitionCtor();
       recognition.lang = language === 'kn' ? 'kn-IN' : 'en-IN';
       recognition.interimResults = true;
@@ -74,6 +78,10 @@ export function VoiceSearchBar({
       recognition.onerror = (event) => {
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
           setVoiceNotice(t.voiceDenied);
+        } else if (event.error === 'no-speech') {
+          setVoiceNotice(t.voiceNoSpeech);
+        } else if (event.error === 'audio-capture') {
+          setVoiceNotice(t.voiceNoMic);
         } else if (event.error !== 'aborted') {
           setVoiceNotice(t.voiceUnsupported);
         }

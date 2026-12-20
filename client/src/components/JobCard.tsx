@@ -3,6 +3,7 @@ import { Calendar, Clock, Flame, MapPin, Sparkles, Star, Users } from 'lucide-re
 import { useLanguage } from '../context/LanguageContext';
 import type { Job } from '../types';
 import { CategoryIcon } from './CategoryIcon';
+import { SpeakButton } from './SpeakButton';
 import { VerificationBadge } from './VerificationBadge';
 
 export function JobCard({
@@ -16,7 +17,7 @@ export function JobCard({
   applying?: boolean;
   showApplyButton?: boolean;
 }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const categoryLabel = t.categories[job.category] || job.category;
 
   const wageDisplay =
@@ -25,6 +26,11 @@ export function JobCard({
       : `₹${job.dailyWageMin} – ₹${job.dailyWageMax}`;
 
   const spotsRemaining = Math.max(0, job.workersRequired - job.acceptedCount);
+  const englishSpokenSummary = `${job.title}. Category: ${job.category}. Daily wage: ${job.dailyWageMin} to ${job.dailyWageMax} rupees per day. Location: ${job.jobLocation}. Date: ${job.jobDate}, duration ${job.duration}. Required skills: ${job.requiredSkills.join(', ')}.${job.match ? ` Match score: ${job.match.matchScore} percent.` : ''}`;
+  const spokenSummary =
+    language === 'kn'
+      ? `${job.title}. ವಿಭಾಗ: ${categoryLabel}. ದಿನಗೂಲಿ: ${job.dailyWageMin} ರಿಂದ ${job.dailyWageMax} ರೂಪಾಯಿ. ಸ್ಥಳ: ${job.jobLocation}. ದಿನಾಂಕ: ${job.jobDate}, ಅವಧಿ: ${job.duration}. ಕೌಶಲ್ಯಗಳು: ${job.requiredSkills.join(', ')}.`
+      : englishSpokenSummary;
 
   return (
     <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-[#16804A]/40 hover:shadow-md">
@@ -138,6 +144,11 @@ export function JobCard({
 
       {/* Actions */}
       <div className="mt-5 flex flex-wrap gap-2">
+        <SpeakButton
+          compact
+          text={spokenSummary}
+          fallbackEnglishText={englishSpokenSummary}
+        />
         <Link
           to={`/jobs/${job.id}`}
           className="flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-[#17324D] hover:bg-slate-50"

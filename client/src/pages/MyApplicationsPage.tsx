@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Lock, Phone, Star } from 'lucide-react';
 import { Modal } from '../components/Modal';
+import { SpeakButton } from '../components/SpeakButton';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
@@ -9,7 +10,7 @@ import { ApiError, apiRequest } from '../lib/api';
 import type { WorkerApplication } from '../types';
 
 export function MyApplicationsPage() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { showToast } = useToast();
 
   const [applications, setApplications] = useState<WorkerApplication[]>([]);
@@ -179,6 +180,15 @@ export function MyApplicationsPage() {
 
               {/* Actions */}
               <div className="mt-4 flex flex-wrap gap-2">
+                <SpeakButton
+                  compact
+                  text={
+                    language === 'kn'
+                      ? `${app.job.title}. ಸ್ಥಿತಿ: ${app.applicationStatus}. ಸ್ಥಳ: ${app.job.jobLocation}. ದಿನಗೂಲಿ: ${app.job.dailyWageMin} ರಿಂದ ${app.job.dailyWageMax} ರೂಪಾಯಿ.${app.employerContactInformation ? ` ಉದ್ಯೋಗದಾತರ ಸಂಪರ್ಕ: ${app.employerContactInformation}` : ''}`
+                      : `${app.job.title}. Application status: ${app.applicationStatus}. Location: ${app.job.jobLocation}. Daily wage: ${app.job.dailyWageMin} to ${app.job.dailyWageMax} rupees per day.${app.employerContactInformation ? ` Employer contact: ${app.employerContactInformation}` : ' Employer contact is hidden until accepted.'}`
+                  }
+                  fallbackEnglishText={`${app.job.title}. Application status: ${app.applicationStatus}. Location: ${app.job.jobLocation}. Daily wage: ${app.job.dailyWageMin} to ${app.job.dailyWageMax} rupees per day.${app.employerContactInformation ? ` Employer contact: ${app.employerContactInformation}` : ' Employer contact is hidden until accepted.'}`}
+                />
                 {app.applicationStatus === 'pending' && (
                   <button
                     type="button"

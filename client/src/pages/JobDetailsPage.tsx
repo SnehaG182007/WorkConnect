@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { CategoryIcon } from '../components/CategoryIcon';
+import { SpeakButton } from '../components/SpeakButton';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -23,7 +24,7 @@ import type { Job } from '../types';
 export function JobDetailsPage() {
   const { id } = useParams();
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -108,15 +109,28 @@ export function JobDetailsPage() {
       ? `₹${job.dailyWageMin}`
       : `₹${job.dailyWageMin} – ₹${job.dailyWageMax}`;
 
+  const englishSpokenDetails = `${job.title}. Category: ${job.category}. Daily wage: ${job.dailyWageMin} to ${job.dailyWageMax} rupees per day. Location: ${job.jobLocation}. Date: ${job.jobDate}. Working hours: ${job.workingHours}, duration: ${job.duration}. ${spotsRemaining} of ${job.workersRequired} worker spots open. Instructions: ${job.description}. Posted by ${job.employerName}. ${job.employerContactInformation ? `Employer contact: ${job.employerContactInformation}` : t.contactHiddenMessage}`;
+  const spokenDetails =
+    language === 'kn'
+      ? `${job.title}. ದಿನಗೂಲಿ: ${job.dailyWageMin} ರಿಂದ ${job.dailyWageMax} ರೂಪಾಯಿ. ಸ್ಥಳ: ${job.jobLocation}. ದಿನಾಂಕ: ${job.jobDate}. ಸಮಯ: ${job.workingHours}, ಅವಧಿ: ${job.duration}. ವಿವರಗಳು: ${job.description}`
+      : englishSpokenDetails;
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <Link
-        to="/jobs"
-        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#17324D] hover:text-[#16804A]"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        <span>{t.navJobs}</span>
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          to="/jobs"
+          className="inline-flex items-center gap-1.5 text-sm font-bold text-[#17324D] hover:text-[#16804A]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>{t.navJobs}</span>
+        </Link>
+        <SpeakButton
+          text={spokenDetails}
+          fallbackEnglishText={englishSpokenDetails}
+          label={t.speakJobDetails}
+        />
+      </div>
 
       <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         {/* Badges */}

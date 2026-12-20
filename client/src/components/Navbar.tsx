@@ -4,6 +4,7 @@ import { Bell, Briefcase, Globe, LogOut, Menu, User as UserIcon, X } from 'lucid
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { apiRequest } from '../lib/api';
+import { stopSpeaking } from '../lib/speech';
 import type { NotificationItem } from '../types';
 
 export function Navbar() {
@@ -20,6 +21,7 @@ export function Navbar() {
   const isEmployer = user?.role === 'employer' || user?.role === 'both';
 
   useEffect(() => {
+    stopSpeaking();
     if (!user) {
       setNotifications([]);
       setUnreadCount(0);
