@@ -13,3 +13,6 @@ server/data/
 *.db-shm
 *.tsbuildinfo
 .DS_Store
+
+.vercel
+.env*
