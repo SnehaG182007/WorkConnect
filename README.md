@@ -115,11 +115,12 @@ The test suite runs against an isolated temporary SQLite database and verifies a
 2. Run `server/migrations/postgres/001_initial_schema.sql` in the SQL editor (or set `DB_CLIENT=postgres` and `DATABASE_URL` and run `npm run migrate`).
 3. Optionally apply `server/migrations/postgres/002_rls_policies.sql` if exposing tables directly via PostgREST.
 
-### 2. Full-Stack Single-Service Deploy (Recommended — Render / Railway / Docker)
-The repository includes [`render.yaml`](./render.yaml) and [`Dockerfile`](./Dockerfile) to build and serve both the React SPA (`client/dist`) and Express API from one origin (no cross-origin cookie issues):
-1. Connect your GitHub `WorkConnect` repository to **Render** (Blueprint from `render.yaml`) or **Railway / Fly.io** (`Dockerfile`).
-2. Set environment variables: `NODE_ENV=production`, `DB_CLIENT=postgres`, `DATABASE_URL`, `CLIENT_ORIGIN=https://your-live-domain.onrender.com`, `SESSION_SECRET`, and `VERIFIER_SECRET`.
-3. Health check endpoint: `/api/health`.
+### 2. Full-Stack Single-Origin Deploy (Vercel or Render / Docker)
+- **Vercel (Frontend + Serverless Express API):** Uses root [`vercel.json`](./vercel.json) and [`api/index.ts`](./api/index.ts) with a persistent PostgreSQL database (`DB_CLIENT=postgres`, `DATABASE_URL` via Neon or Supabase).
+- **Render / Docker:** Uses [`render.yaml`](./render.yaml) or [`deploy/Dockerfile`](./deploy/Dockerfile) to build and serve both `client/dist` and the Express API from one origin:
+  1. Connect `https://github.com/SnehaG182007/WorkConnect` to **Render** or build with `docker build -f deploy/Dockerfile .`.
+  2. Set `NODE_ENV=production`, `DB_CLIENT=postgres`, `DATABASE_URL`, `CLIENT_ORIGIN`, `SESSION_SECRET`, and `VERIFIER_SECRET`.
+  3. Health check endpoint: `/api/health`.
 
 ### 3. Split Frontend Deploy (Vercel / Netlify) + Separate Backend
 1. Deploy `server/` to Render/Railway and set `CLIENT_ORIGIN=https://your-frontend.vercel.app`.
@@ -130,8 +131,8 @@ The repository includes [`render.yaml`](./render.yaml) and [`Dockerfile`](./Dock
 ## Live Deployment & Repository Status
 
 - **Local Verified URL:** `http://localhost:4000`
-- **Live Deployed URL:** *Pending hosting authorization / deployment*
-- **GitHub Repository URL:** *Local Git repository initialized (`main` branch); pending GitHub authentication & remote push*
+- **GitHub Repository URL:** https://github.com/SnehaG182007/WorkConnect
+- **Live Deployed URL:** *Vercel project linked (`billing-system3/workconnect`); awaiting Neon Marketplace terms acceptance & production deploy*
 
 ---
 
