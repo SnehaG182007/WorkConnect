@@ -130,9 +130,9 @@ The test suite runs against an isolated temporary SQLite database and verifies a
 
 ## Live Deployment & Repository Status
 
-- **Local Verified URL:** `http://localhost:4000`
+- **Live Public URL:** https://workconnect-sable-sigma.vercel.app
 - **GitHub Repository URL:** https://github.com/SnehaG182007/WorkConnect
-- **Live Deployed URL:** *Vercel project linked (`billing-system3/workconnect`); awaiting Neon Marketplace terms acceptance & production deploy*
+- **Local Development / Server URL:** `http://localhost:4000` (built) / `http://localhost:5174` (Vite dev)
 
 ---
 

@@ -5,7 +5,7 @@
   "functions": {
     "api/index.ts": {
       "maxDuration": 30,
-      "includeFiles": "server/migrations/**"
+      "includeFiles": "server/**"
     }
   },
   "rewrites": [
