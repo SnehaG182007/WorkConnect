@@ -21,7 +21,7 @@ export function Modal({
       aria-modal="true"
       aria-labelledby="modal-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl sm:p-6">
         <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
           <h2 id="modal-title" className="text-lg font-bold text-[#17324D]">
             {title}

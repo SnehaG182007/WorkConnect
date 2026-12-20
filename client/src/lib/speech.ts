@@ -5,7 +5,28 @@ type StateListener = (activeSpeakerId: string | null) => void;
 let activeSpeakerId: string | null = null;
 let generationCounter = 0;
 let startWatchdog: number | null = null;
+let cachedVoices: SpeechSynthesisVoice[] = [];
 const listeners = new Set<StateListener>();
+
+export function isSpeechSynthesisSupported(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window &&
+    typeof window.SpeechSynthesisUtterance !== 'undefined'
+  );
+}
+
+// Warm the browser voice cache early so synchronous speak() calls inside mobile taps have voices ready
+if (isSpeechSynthesisSupported()) {
+  try {
+    cachedVoices = window.speechSynthesis.getVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', () => {
+      cachedVoices = window.speechSynthesis.getVoices();
+    });
+  } catch {
+    // ignore initialization read errors
+  }
+}
 
 function notifyListeners() {
   for (const listener of listeners) {
@@ -18,14 +39,6 @@ function clearWatchdog() {
     window.clearTimeout(startWatchdog);
     startWatchdog = null;
   }
-}
-
-export function isSpeechSynthesisSupported(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    'speechSynthesis' in window &&
-    typeof window.SpeechSynthesisUtterance !== 'undefined'
-  );
 }
 
 export function subscribeSpeechState(listener: StateListener): () => void {
@@ -54,24 +67,13 @@ export function stopSpeaking(): void {
   notifyListeners();
 }
 
-async function loadVoicesAsync(): Promise<SpeechSynthesisVoice[]> {
+function getVoicesSync(): SpeechSynthesisVoice[] {
   if (!isSpeechSynthesisSupported()) return [];
-  const synth = window.speechSynthesis;
-  const immediate = synth.getVoices();
-  if (immediate.length > 0) return immediate;
-
-  return new Promise<SpeechSynthesisVoice[]>((resolve) => {
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      synth.removeEventListener?.('voiceschanged', onVoicesChanged);
-      resolve(synth.getVoices());
-    };
-    const onVoicesChanged = () => finish();
-    synth.addEventListener?.('voiceschanged', onVoicesChanged);
-    window.setTimeout(finish, 450);
-  });
+  const current = window.speechSynthesis.getVoices();
+  if (current.length > 0) {
+    cachedVoices = current;
+  }
+  return cachedVoices;
 }
 
 function pickVoice(voices: SpeechSynthesisVoice[], lang: Language): SpeechSynthesisVoice | null {
@@ -93,7 +95,7 @@ export interface SpeakOptions {
   onNotice?: (message: string) => void;
 }
 
-export async function speakText(options: SpeakOptions): Promise<void> {
+export function speakText(options: SpeakOptions): void {
   const { speakerId, text, language, fallbackEnglishText, onError, onNotice } = options;
 
   if (!isSpeechSynthesisSupported()) {
@@ -107,7 +109,7 @@ export async function speakText(options: SpeakOptions): Promise<void> {
     return;
   }
 
-  // Cancel any existing speech first to prevent overlap
+  // Cancel any existing speech synchronously to prevent overlap and preserve mobile user gesture activation
   generationCounter += 1;
   const myGeneration = generationCounter;
   clearWatchdog();
@@ -125,17 +127,12 @@ export async function speakText(options: SpeakOptions): Promise<void> {
   activeSpeakerId = speakerId;
   notifyListeners();
 
-  const voices = await loadVoicesAsync();
-  // User clicked Stop or another Speak button while voices were loading
-  if (myGeneration !== generationCounter) {
-    return;
-  }
-
+  const voices = getVoicesSync();
   let textToSpeak = trimmed;
   let chosenLang = language === 'kn' ? 'kn-IN' : 'en-IN';
   let chosenVoice = pickVoice(voices, language);
 
-  if (language === 'kn' && !chosenVoice && fallbackEnglishText?.trim()) {
+  if (language === 'kn' && voices.length > 0 && !chosenVoice && fallbackEnglishText?.trim()) {
     const enVoice = pickVoice(voices, 'en');
     if (enVoice) {
       chosenVoice = enVoice;
@@ -181,7 +178,7 @@ export async function speakText(options: SpeakOptions): Promise<void> {
         return;
       }
       if (errCode === 'not-allowed') {
-        onError?.('Audio playback was blocked by the browser. Please allow sound and try again.');
+        onError?.('Audio playback was blocked by the browser. Tap Speak again or check browser sound permissions.');
       } else if (errCode === 'synthesis-unavailable' || errCode === 'voice-unavailable') {
         onError?.('No compatible speech synthesis voice is available on this device.');
       } else {

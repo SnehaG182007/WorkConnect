@@ -1,8 +1,11 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync as DatabaseSyncType } from 'node:sqlite';
 import { Pool, type PoolClient } from 'pg';
 import { config } from '../config.js';
+
+const require = createRequire(import.meta.url);
 
 export type SqlParam = string | number | boolean | null;
 
@@ -24,12 +27,13 @@ function convertPlaceholdersToQuestionMarks(sql: string, params: SqlParam[]): { 
 }
 
 class SqliteDb implements DbClient {
-  private db: DatabaseSync;
+  private db: DatabaseSyncType;
 
   constructor(filePath: string) {
     if (filePath !== ':memory:') {
       fs.mkdirSync(path.dirname(filePath), { recursive: true });
     }
+    const { DatabaseSync } = require('node:sqlite') as typeof import('node:sqlite');
     this.db = new DatabaseSync(filePath);
     this.db.exec('PRAGMA foreign_keys = ON;');
     this.db.exec('PRAGMA journal_mode = WAL;');

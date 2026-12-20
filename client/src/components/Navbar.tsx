@@ -158,7 +158,7 @@ export function Navbar() {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 rounded-xl border border-slate-200 bg-white p-3 shadow-xl z-50">
+                <div className="fixed left-4 right-4 top-16 z-50 rounded-xl border border-slate-200 bg-white p-3 shadow-xl sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
                   <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-2">
                     <span className="text-sm font-bold text-[#17324D]">Notifications</span>
                     {unreadCount > 0 && (

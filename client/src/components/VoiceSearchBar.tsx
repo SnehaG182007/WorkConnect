@@ -128,14 +128,14 @@ export function VoiceSearchBar({
           />
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {!isListening ? (
             <button
               type="button"
               onClick={startListening}
               aria-label={t.voiceMicStart}
               title={isSupported ? t.voiceMicStart : t.voiceUnsupported}
-              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border-2 border-[#16804A] bg-emerald-50 px-4 py-2.5 text-sm font-bold text-[#16804A] hover:bg-emerald-100"
+              className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl border-2 border-[#16804A] bg-emerald-50 px-4 py-2.5 text-sm font-bold text-[#16804A] hover:bg-emerald-100 sm:flex-none"
             >
               <Mic className="h-5 w-5" />
               <span>{t.voiceMicStart}</span>
@@ -144,7 +144,7 @@ export function VoiceSearchBar({
             <button
               type="button"
               onClick={stopListening}
-              className="inline-flex min-h-[52px] animate-pulse items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-700"
+              className="inline-flex min-h-[52px] flex-1 animate-pulse items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-red-700 sm:flex-none"
             >
               <MicOff className="h-5 w-5" />
               <span>{t.voiceMicStop}</span>
@@ -153,7 +153,7 @@ export function VoiceSearchBar({
 
           <button
             type="submit"
-            className="inline-flex min-h-[52px] items-center justify-center rounded-xl bg-[#16804A] px-6 py-2.5 text-base font-bold text-white hover:bg-[#11663B]"
+            className="inline-flex min-h-[52px] flex-1 items-center justify-center rounded-xl bg-[#16804A] px-6 py-2.5 text-base font-bold text-white hover:bg-[#11663B] sm:flex-none"
           >
             {t.searchButton}
           </button>
